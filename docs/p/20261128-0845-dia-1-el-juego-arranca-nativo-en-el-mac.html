@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d2244">
+<meta name="description" content="Primer arranque sin Wine: menús a 30 fps con 2,5 GB de RAM, y el primer defecto visual a la vista.">
+<title>Día 1 — El juego arranca nativo en el Mac — VI · MAC DEVLOG</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" type="application/atom+xml" href="../feed.xml">
+</head><body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top"><a class="brand" href="../index.html">VI · MAC DEVLOG</a><span class="crumb">ENTRADA</span><span class="status"><b></b>EN DESARROLLO</span></header><main class="post"><article><p class="kicker">28 NOV 2026 · 08:45</p><h1>Día 1 — El juego arranca nativo en el Mac</h1><p class="lead">Primer arranque sin Wine: menús a 30 fps con 2,5 GB de RAM, y el primer defecto visual a la vista.</p><p class="tags"><em>arranque</em><em>metal</em><em>menús</em></p><div class="content"><p>Primer arranque real del juego en el Mac, sin Wine: el código x86-64 de la consola corre dentro de nuestro propio proceso bajo Rosetta 2, y todo lo que dibuja va directo a <strong>Metal</strong>.</p>
+<div class="metrics"><div class="metric"><span class="m-label">FPS en menús</span><span class="m-value">29,7</span><span class="m-note">media de 9.344 frames, 320 s</span></div><div class="metric"><span class="m-label">Tiempo sin cerrarse</span><span class="m-value">320 s</span><span class="m-note">se paró a propósito</span></div><div class="metric"><span class="m-label">RAM del proceso</span><span class="m-value">2,5 GB</span><span class="m-note">pico medido en menús</span></div><div class="metric"><span class="m-label">Shaders pre-traducidos</span><span class="m-value">2.048</span><span class="m-note">43 MB de DXIL en 38 s</span></div><div class="metric"><span class="m-label">Tests del port</span><span class="m-value">623 ✓</span><span class="m-note">0 fallos</span></div></div>
+<h3>Qué es esto</h3>
+<p>La base es <strong>Native-Victory-macOS</strong> (un port nativo de VIctory a macOS, congelado en público el mismo día): Rust compilado para <code>x86_64-apple-darwin</code>, un sustituto propio de kernel32/ntdll sobre POSIX y un backend de Metal que traduce los shaders de la consola a DXIL y de ahí a Metal con el <em>Metal Shader Converter</em> de Apple. Lo continuamos en una rama propia, <code>mac-24gb</code>, pensada para un M5 Pro de <strong>24 GB de memoria unificada</strong> — la misma idea que la consola: CPU y GPU comparten memoria, sin copias.</p>
+<h3>Lo que se ve</h3>
+<figure><a class="shot" href="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img1.jpg" data-lightbox><img src="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img1.jpg" alt="Arte de arranque, dibujado por Metal" loading="lazy"></a><figcaption>Arte de arranque, dibujado por Metal</figcaption></figure>
+<p>El arranque, los logos y el arte de carga salen bien y a 30 fps estables (el límite del propio juego).</p>
+<figure><a class="shot" href="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img2.jpg" data-lightbox><img src="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img2.jpg" alt="UI TEXT SIZE: faltan letras" loading="lazy"></a><figcaption>UI TEXT SIZE: faltan letras</figcaption></figure>
+<p><strong>Primer defecto visual del bucle:</strong> en la pantalla <em>UI TEXT SIZE</em> faltan caracteres — se lee «Te t and icons are balanced in si e» y el selector muestra «ma ID a |». Algunas letras del texto de interfaz no se dibujan. Es el primer caso para el bucle de capturar → comparar → arreglar.</p>
+<figure><a class="shot" href="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img3.jpg" data-lightbox><img src="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img3.jpg" alt="Finish Setup, con los controles explicados" loading="lazy"></a><figcaption>Finish Setup, con los controles explicados</figcaption></figure>
+<figure><a class="shot" href="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img4.jpg" data-lightbox><img src="../media/20261128-0845-dia-1-el-juego-arranca-nativo-en-el-mac/img4.jpg" alt="Términos y políticas: la pantalla donde se atasca" loading="lazy"></a><figcaption>Términos y políticas: la pantalla donde se atasca</figcaption></figure>
+<h3>Dónde se atasca</h3>
+<p>La primera configuración pide navegar con el mando: <em>Legal Notices</em> tiene el foco en «Copyright» y hay que bajar hasta «Next»; <em>Terms &amp; Policies</em> necesita marcar dos casillas antes de «Confirm». La entrada automática del port (Enter cada 2 s) no basta y el tiempo de arranque varía entre ejecuciones (60–85 s), así que un guion por tiempos falla. Siguiente paso: completar esa configuración una vez (queda guardada) y llegar a la carga del modo historia.</p>
+<h3>Números del log</h3>
+<ul><li>1 shader rechazado: lee memoria del juego a través de la tabla de páginas dentro de un pipeline gráfico.</li><li>Un mismo par de shaders (<code>dfafaf385b2f94e8</code> / <code>06295fb1d1aefb78</code>) aparece en 7.776 líneas de <em>draws dropped</em>: un draw sin pipeline que se repite en cada frame del menú.</li></ul>
+<h3>Qué viene</h3>
+<ol><li>Terminar la configuración inicial y entrar al prólogo.</li><li>Calibrar las 11 escenas de referencia contra la PS5 Pro.</li><li>Arreglar el texto que falta en la interfaz.</li></ol></div></article><nav class="pager"><span></span><span></span></nav></main><nav class="hints"><span><kbd>←</kbd>ANTERIOR</span><span><kbd>→</kbd>SIGUIENTE</span><span><kbd>ESC</kbd>VOLVER</span></nav><div class="lightbox" hidden><img alt=""></div>
+<script src="../assets/app.js" defer></script>
+</body></html>
